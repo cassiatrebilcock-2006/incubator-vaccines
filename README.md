@@ -366,4 +366,4 @@ El montaje de control se encuentra implementado en protoboard.
 
 El commit o etiqueta correspondiente a la versión presentada debe indicarse aquí una vez cerrada la entrega:
 
-`Versión final: PENDIENTE DE ETIQUETAR`
+`Versión final: v1.0-defensa-final`
