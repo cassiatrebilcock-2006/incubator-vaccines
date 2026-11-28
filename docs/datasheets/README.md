@@ -57,7 +57,7 @@ Conexiones:
 
 Archivo recomendado:
 
-`SH1106_Datasheet.pdf`
+``
 
 ---
 
@@ -69,7 +69,7 @@ La Peltier pertenece a la etapa de potencia y no es alimentada directamente desd
 
 Archivo recomendado:
 
-`TEC1-12706_Datasheet.pdf`
+`TEC1-12706_40,40,3.8.pdf`
 
 ---
 
@@ -90,8 +90,7 @@ Conexiones utilizadas:
 
 Archivo recomendado:
 
-XY-MOS_D4184_Module.pdf
-AOD4184A_Datasheet.pdf
+`Module_D4184.pdf` 
 
 ---
 
