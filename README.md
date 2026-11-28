@@ -329,8 +329,7 @@ Los archivos de fabricación y BOM se encuentran en:
 La PCB corresponde a una etapa anterior del desarrollo y **no es el montaje utilizado en la versión final presentada**.
 
 Se conserva para documentar el proceso de diseño, fabricación, pruebas e iteración del sistema.
-
-Cabe aclarar que es perfectamente util si en un futuro se quisiera hacer el montaje utilizando la pcb, con una ligeras modificaciones segun el objetivo que se desee dar.
+La PCB fabricada puede reutilizarse en futuras iteraciones del proyecto, realizando las modificaciones necesarias según la arquitectura y los objetivos de cada versión
 ---
 
 ## Software externo
