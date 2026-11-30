@@ -28,6 +28,7 @@ La versión utilizada para la defensa final incorpora:
 
 - Medición de temperatura interior del cooler.
 - Visualización de temperatura mediante OLED.
+- Visualización del estado del enfriamiento en la OLED.
 - Encendido y apagado lógico mediante botón.
 - Activación automática del sistema de enfriamiento.
 - Control de Peltier y ventiladores mediante MOSFET.
@@ -75,6 +76,7 @@ ESP32
   │
   ├────────→ OLED
   │          muestra temperatura
+  │          y estado del enfriamiento
   │
   ├────────→ LED
   │          indica enfriamiento activo
@@ -171,19 +173,20 @@ La corriente de la celda Peltier no circula por el ESP32.
 
 ## Control de temperatura
 
-El firmware utiliza una lógica de histéresis para evitar encendidos y apagados rápidos alrededor de un único valor de temperatura.
+La versión final utiliza una lógica de control simple alrededor del umbral de **8 °C**.
 
-Los umbrales definidos son:
+La lógica es:
 
 ```text
-Temperatura >= 8 °C
+Temperatura > 8 °C
 → Enfriamiento ENCENDIDO
 
-Temperatura <= 5 °C
+Temperatura < 8 °C
 → Enfriamiento APAGADO
-```
 
-Entre 5 °C y 8 °C el sistema mantiene el estado anterior.
+Temperatura = 8 °C
+→ Se mantiene el estado anterior
+```
 
 Cuando el enfriamiento está activo:
 
@@ -199,23 +202,64 @@ Cuando el enfriamiento está desactivado:
 - Ventiladores: OFF
 - LED: OFF
 
-Si el DHT22 entrega una lectura inválida, el firmware desactiva el enfriamiento como medida de seguridad.
+Si el sistema general se encuentra apagado mediante el botón, el enfriamiento se mantiene desactivado independientemente de la temperatura.
+
+Si el DHT22 entrega una lectura inválida, el firmware desactiva el MOSFET y el LED como medida de seguridad.
 
 ---
 
 ## Pantalla OLED
 
-La pantalla muestra únicamente la temperatura interior del cooler para simplificar la interfaz.
+La pantalla OLED muestra:
+
+- temperatura interior del cooler;
+- estado del enfriamiento.
 
 Ejemplo:
 
 ```text
 TEMP INTERIOR
 
-   6.4 C
+7.6 C
+
+Enfriamiento: OFF
 ```
 
-La información adicional de diagnóstico puede observarse mediante el Monitor Serial.
+Cuando el sistema de enfriamiento está activado:
+
+```text
+TEMP INTERIOR
+
+10.2 C
+
+Enfriamiento: ON
+```
+
+Si existe un error de lectura del sensor, la pantalla muestra:
+
+```text
+ERROR SENSOR
+```
+
+---
+
+## Monitor Serial
+
+El Monitor Serial permite observar el estado general del sistema durante las pruebas y la defensa.
+
+Ejemplo:
+
+```text
+Sistema: ON | Enfriamiento: ON | Temperatura: 10.2 C
+```
+
+Esto permite verificar:
+
+- si el sistema está habilitado mediante el botón;
+- si el ESP32 está activando el sistema de enfriamiento;
+- la temperatura interior registrada por el DHT22.
+
+El estado `Enfriamiento: ON` representa que el ESP32 está activando la salida de control hacia el MOSFET, el LED y el sistema de refrigeración.
 
 ---
 
@@ -277,13 +321,29 @@ Después de cargar el firmware:
 1. Encender el ESP32.
 2. Verificar que la OLED muestre la temperatura medida por el DHT22.
 3. Presionar el botón para habilitar el sistema.
-4. Comprobar que el Monitor Serial indique el estado del sistema.
-5. Si la temperatura es igual o superior a 8 °C, el ESP32 debe activar el MOSFET.
-6. Al activarse el MOSFET deben encenderse:
-   - Peltier.
-   - Ventiladores.
-   - LED indicador.
-7. Cuando la temperatura llegue a 5 °C o menos, el sistema debe desactivar el enfriamiento.
+4. Comprobar en el Monitor Serial que aparezca:
+
+```text
+Sistema: ON
+```
+
+5. Si la temperatura es mayor a 8 °C, el ESP32 debe:
+   - activar el MOSFET;
+   - encender la Peltier;
+   - encender los ventiladores;
+   - encender el LED;
+   - mostrar `Enfriamiento: ON`.
+
+6. Si la temperatura es menor a 8 °C, el ESP32 debe:
+   - desactivar el MOSFET;
+   - apagar la Peltier;
+   - apagar los ventiladores;
+   - apagar el LED;
+   - mostrar `Enfriamiento: OFF`.
+
+7. Si la temperatura es exactamente 8 °C, el sistema mantiene el estado anterior.
+
+8. Al volver a presionar el botón, el sistema general cambia a OFF y el enfriamiento queda desactivado.
 
 ---
 
@@ -329,7 +389,9 @@ Los archivos de fabricación y BOM se encuentran en:
 La PCB corresponde a una etapa anterior del desarrollo y **no es el montaje utilizado en la versión final presentada**.
 
 Se conserva para documentar el proceso de diseño, fabricación, pruebas e iteración del sistema.
-La PCB fabricada puede reutilizarse en futuras iteraciones del proyecto, realizando las modificaciones necesarias según la arquitectura y los objetivos de cada versión
+
+La PCB fabricada puede reutilizarse en futuras iteraciones del proyecto, realizando las modificaciones necesarias según la arquitectura y los objetivos de cada versión.
+
 ---
 
 ## Software externo
@@ -364,6 +426,6 @@ La versión presentada corresponde a la implementación final con:
 
 El montaje de control se encuentra implementado en protoboard.
 
-El commit o etiqueta correspondiente a la versión presentada debe indicarse aquí una vez cerrada la entrega:
+La versión actualmente documentada corresponde al firmware simplificado utilizado para la defensa final.
 
-`Versión final: v1.0-defensa-final`
+`Versión final: v1.1-defensa-final`
