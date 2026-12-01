@@ -1,12 +1,14 @@
 # Bitácora del proyecto
 
-## Proyecto: Cooler para transporte y conservación de vacunas
+## Proyecto: Incubator Vaccines
 
 Este documento resume la evolución técnica del proyecto, desde el diseño inicial de la electrónica y la PCB hasta la versión final funcional presentada.
 
+---
+
 ## 1. Diseño inicial
 
-La primera versión del sistema fue planteada utilizando un ESP32 DevKit V1 como unidad principal de control.
+La primera versión del sistema fue planteada utilizando un **ESP32 DevKit V1** como unidad principal de control.
 
 El sistema incluía:
 
@@ -16,121 +18,224 @@ El sistema incluía:
 - Módulo MOSFET externo.
 - Celda Peltier TEC1-12706.
 - Ventiladores.
-- Batería AGM de 12 V.
-- Convertidor buck de 12 V a 5 V.
+- Batería AGM de 12 V y 5 Ah.
+- Convertidor Buck de 12 V a 5 V.
 - PCB diseñada en KiCad.
 
-La lógica inicial consideraba utilizar los sensores DS18B20 para medir la temperatura interna de un liquido equivalente al de las vacunas del cooler y, mediante el ESP32, activar o desactivar el sistema de enfriamiento.
+La lógica inicial consideraba utilizar los sensores DS18B20 para medir la temperatura del cooler y, mediante el ESP32, activar o desactivar el sistema de refrigeración.
+
+---
 
 ## 2. Diseño y fabricación de la PCB
 
 Se diseñó una PCB en KiCad considerando las restricciones de fabricación mediante CNC.
 
-Se utilizaron principalmente componentes through-hole y se priorizó el ruteo mediante la capa B.Cu.
+Durante esta etapa se trabajó en:
+
+- distribución de componentes;
+- ruteo de pistas;
+- conexión del ESP32;
+- integración de sensores;
+- conexión de pantalla OLED;
+- conexión de LED;
+- interfaz hacia MOSFET;
+- alimentación del sistema.
 
 La PCB fue fabricada y posteriormente se realizó el montaje y soldadura de los componentes.
 
-Durante esta etapa se realizaron distintas revisiones y modificaciones del diseño, incluyendo cambios en el footprint del ESP32 y ajustes en las conexiones.
-
-Los archivos correspondientes a esta etapa se mantienen dentro de:
+Los archivos correspondientes a esta etapa se mantienen en:
 
 `electronica/kicad/`
 
-y:
+Los archivos de fabricación se encuentran en:
 
 `electronica/outputs/`
 
-Estos archivos se conservan como evidencia del proceso de diseño y fabricación del proyecto.
+Entre estos archivos se conservan:
 
-## 3. Problemas durante la integración
+- archivos KiCad;
+- BOM;
+- Gerbers;
+- Drill;
+- STEP;
+- archivos de fabricación asociados a la revisión de la PCB.
 
-Durante las pruebas de integración se encontraron dificultades relacionadas con la alimentación y la detección de los sensores DS18B20.
+---
 
-Se comprobó que el ESP32 funcionaba correctamente de forma independiente y que podía ser programado mediante Arduino IDE.
+## 3. Problemas encontrados en la PCB
 
-También se verificó el funcionamiento de la pantalla OLED.
+Durante las pruebas de integración se detectaron problemas en la **distribución del voltaje de la PCB**.
 
-Sin embargo, los sensores DS18B20 no fueron detectados de manera confiable durante las pruebas finales.
+Algunos componentes no recibían correctamente la alimentación necesaria, dificultando el funcionamiento estable del sistema.
 
-Además, la integración de la batería de 12 V y del convertidor buck aumentaba la complejidad del sistema y generaba más puntos de falla durante el montaje.
+Se realizaron mediciones y pruebas individuales del ESP32 y de las líneas de alimentación para identificar el origen de las fallas.
 
-## 4. Simplificación del sistema
+Aunque la PCB se conserva como parte importante del proceso de diseño, se decidió no utilizarla como montaje final.
 
-Debido a los problemas encontrados y considerando la necesidad de obtener un prototipo funcional y estable para la demostración final, se decidió simplificar la arquitectura.
+---
 
-La versión final pasó a utilizar:
+## 4. Cambio de PCB a protoboard
 
-- ESP32 DevKit V1.
-- Un sensor de temperatura DHT22.
-- Pantalla OLED SH1106.
-- Botón de encendido y apagado lógico.
-- LED indicador.
-- Módulo MOSFET externo.
-- Celda Peltier.
-- Ventiladores.
-- Montaje de control mediante protoboard.
+Para simplificar el sistema y facilitar la detección de fallas, la electrónica de control fue trasladada a una **protoboard**.
 
-La batería y el convertidor buck dejaron de formar parte de la etapa de control del ESP32.
+Este cambio permitió:
 
-El ESP32 se alimenta mediante USB, mientras que la etapa de potencia de la Peltier y los ventiladores utiliza alimentación de 12 V independiente.
+- comprobar cada conexión de manera independiente;
+- reemplazar componentes con mayor facilidad;
+- reducir problemas asociados a soldaduras;
+- simplificar las pruebas;
+- obtener un montaje funcional dentro del tiempo disponible.
 
-## 5. Cambio de sensor de temperatura
+La versión final presentada utiliza protoboard como soporte de la electrónica de control.
 
-Los sensores DS18B20 fueron reemplazados por un sensor DHT22.
+---
 
-El DHT22 permitió realizar una lectura estable de la temperatura interior del cooler.
+## 5. Cambio de sensores de temperatura
 
-La conexión utilizada fue:
+La propuesta inicial utilizaba dos sensores **DS18B20**.
+
+Durante las pruebas, estos sensores presentaron problemas de detección y estabilidad.
+
+A pesar de comprobar que recibían alimentación, el ESP32 no lograba detectarlos de forma confiable.
+
+Por esta razón se decidió reemplazarlos por un único sensor **DHT22**.
+
+La conexión utilizada finalmente fue:
 
 - VCC → 3,3 V.
 - GND → GND.
 - OUT → GPIO4 del ESP32.
 
-La lectura del sensor se realiza directamente desde el firmware mediante la biblioteca DHT.
+El firmware también fue modificado para trabajar con la biblioteca correspondiente al DHT22.
 
-## 6. Pantalla OLED
+---
 
-La pantalla utilizada corresponde a una OLED SH1106 de 128 × 64 píxeles.
+## 6. Eliminación del convertidor Buck
 
-La comunicación se realiza mediante I2C:
+Originalmente, la batería de 12 V alimentaría tanto la etapa de refrigeración como el ESP32.
 
-- SDA → GPIO21.
-- SCL → GPIO22.
-- VCC → 3,3 V.
-- GND → GND.
+Para esto se utilizaría un convertidor Buck de 12 V a 5 V.
 
-La pantalla muestra de forma simple la temperatura interior medida por el DHT22.
+Durante las pruebas se decidió eliminar este componente para reducir la complejidad y los posibles puntos de falla.
 
-## 7. Control del sistema de enfriamiento
+La versión final utiliza dos etapas de alimentación separadas:
 
-El sistema de enfriamiento está compuesto por:
+### Etapa de control
 
-- Celda Peltier.
+El ESP32 se alimenta mediante USB desde un computador.
+
+El ESP32 entrega 3,3 V a los componentes electrónicos que lo requieren, principalmente:
+
+- DHT22.
+- Pantalla OLED.
+
+### Etapa de potencia
+
+La batería AGM de 12 V y 5 Ah alimenta exclusivamente:
+
+- celda Peltier;
+- ventiladores;
+- etapa de potencia controlada mediante MOSFET.
+
+Ambas etapas comparten una referencia GND para permitir el control del MOSFET desde el ESP32.
+
+La corriente requerida por la Peltier y los ventiladores no circula por el ESP32.
+
+---
+
+## 7. Reubicación de la batería
+
+En una etapa inicial la batería se encontraba dentro del cooler.
+
+Durante las pruebas se observó que la batería podía influir en la temperatura interior del sistema.
+
+Para reducir esta interferencia térmica, la batería se trasladó al exterior.
+
+La batería se conecta a la etapa de potencia mediante **pinzas caimán**.
+
+Después de esta modificación, el sistema logró recuperar de mejor manera el rango de temperatura durante las pruebas.
+
+---
+
+## 8. Arquitectura final
+
+La arquitectura final utiliza los siguientes componentes:
+
+- ESP32 DevKit V1.
+- Sensor DHT22.
+- OLED SH1106 de 1,30", 128 × 64.
+- Interruptor físico.
+- LED verde.
+- Resistencia de 220 Ω.
+- Módulo MOSFET XY-MOS.
+- Peltier TEC1-12706.
+- Disipadores.
 - Ventiladores.
-- Módulo MOSFET externo.
+- Batería AGM de 12 V y 5 Ah.
+- Pinzas caimán.
+- Protoboard.
+- Plumavit y acumuladores de frío.
 
-El ESP32 controla el MOSFET mediante GPIO27.
+La arquitectura general puede representarse como:
 
-La lógica final utiliza histéresis:
+```text
+DHT22 + interruptor
+        │
+        ▼
+      ESP32
+        │
+        ├── OLED
+        ├── LED
+        └── MOSFET
+              │
+              ▼
+      Peltier + ventiladores
+```
 
-- Si la temperatura alcanza o supera 8 °C, se activa el enfriamiento.
-- Si la temperatura disminuye hasta 5 °C o menos, se desactiva el enfriamiento.
+---
 
-Esto evita que el sistema se encienda y apague continuamente alrededor de un único valor de temperatura.
+## 9. Conexiones finales
 
-## 8. Botón de control
+Las conexiones principales del ESP32 son:
 
-El botón se conecta al GPIO26 del ESP32 utilizando `INPUT_PULLUP`.
+| Componente | Pin |
+|---|---:|
+| DHT22 | GPIO4 |
+| OLED SDA | GPIO21 |
+| OLED SCL | GPIO22 |
+| LED | GPIO25 |
+| Interruptor | GPIO26 |
+| MOSFET | GPIO27 |
 
-Cada pulsación alterna el estado lógico del sistema entre encendido y apagado.
+### LED
 
-Cuando el sistema está apagado, el enfriamiento se mantiene desactivado independientemente de la temperatura detectada.
+La conexión final utiliza:
 
-## 9. LED indicador
+```text
+GPIO25 → resistencia 220 Ω → LED → GND
+```
 
-El LED se conecta al GPIO25 mediante una resistencia limitadora de corriente.
+### Interruptor
 
-El LED se enciende cuando el sistema de enfriamiento está activo y se apaga cuando la Peltier y los ventiladores están desactivados.
+El interruptor está conectado entre:
+
+```text
+GPIO26 → interruptor → GND
+```
+
+El firmware utiliza `INPUT_PULLUP`.
+
+### MOSFET
+
+La señal de control se entrega mediante:
+
+```text
+GPIO27 → TRIG/PWM del MOSFET
+```
+
+El módulo funciona mediante control ON/OFF en la versión final.
+
+---
 
 ## 10. Firmware final
 
@@ -138,49 +243,194 @@ El firmware final se encuentra en:
 
 `firmware/cooler_vacunas_final.ino`
 
-Este programa realiza las siguientes funciones:
+El código fue simplificado para facilitar su comprensión y defensa técnica.
 
-1. Lee la temperatura mediante el DHT22.
-2. Muestra la temperatura en la pantalla OLED.
-3. Detecta las pulsaciones del botón.
-4. Decide cuándo activar o desactivar el enfriamiento.
-5. Controla el módulo MOSFET.
-6. Controla el LED indicador.
-7. Desactiva el enfriamiento en caso de lectura inválida del sensor.
-8. Envía información de diagnóstico mediante el Monitor Serial.
+La lógica principal es:
 
-## 11. Versión final presentada
+```text
+Temperatura > 8 °C
+→ Refrigeración ON
+
+Temperatura < 8 °C
+→ Refrigeración OFF
+
+Temperatura = 8 °C
+→ Mantiene el estado anterior
+```
+
+Si el interruptor mantiene el sistema deshabilitado, la refrigeración permanece apagada independientemente de la temperatura.
+
+Si el sensor entrega una lectura inválida, el sistema desactiva la señal hacia el MOSFET y el LED.
+
+---
+
+## 11. Pantalla OLED
+
+La OLED muestra:
+
+- temperatura interior;
+- estado del sistema de refrigeración.
+
+Ejemplo:
+
+```text
+TEMP INTERIOR
+
+7.6 C
+
+Enfriamiento: OFF
+```
+
+Cuando la refrigeración se encuentra activada:
+
+```text
+TEMP INTERIOR
+
+10.2 C
+
+Enfriamiento: ON
+```
+
+Si el sensor falla, la OLED muestra:
+
+```text
+ERROR SENSOR
+```
+
+---
+
+## 12. Monitor Serial
+
+El Monitor Serial funciona a **115200 baudios**.
+
+Permite visualizar:
+
+- estado general del sistema;
+- estado de la salida de refrigeración;
+- temperatura interior.
+
+Ejemplo:
+
+```text
+Sistema: ON | Enfriamiento: ON | Temperatura: 10.2 C
+```
+
+El mensaje `Enfriamiento: ON` representa que el ESP32 está enviando una orden de activación hacia el MOSFET.
+
+No corresponde a una medición independiente de corriente ni confirma directamente el giro del ventilador o el enfriamiento físico.
+
+---
+
+## 13. Prueba experimental final
+
+Se realizó una comparación entre las mediciones del DHT22 y un termómetro de referencia.
+
+La prueba tuvo una duración aproximada de **340 segundos**, equivalentes a 5 minutos y 40 segundos.
+
+Resultados aproximados:
+
+| Indicador | Resultado |
+|---|---:|
+| Temperatura inicial | 6,5 °C |
+| Temperatura máxima | 8,6 °C |
+| Temperatura final | 7,8 °C |
+| Diferencia máxima visual | 0,3 °C |
+| Duración | 340 s |
+
+Ambas mediciones mostraron un comportamiento similar.
+
+La temperatura continuó aumentando brevemente después de superar los 8 °C, lo que se interpreta como parte de la inercia térmica del sistema.
+
+Posteriormente, la refrigeración permitió reducir la temperatura hasta regresar al rango objetivo durante la prueba.
+
+Estos valores corresponden a estimaciones visuales del gráfico experimental.
+
+---
+
+## 14. Estado final del proyecto
 
 La versión final presentada corresponde a un prototipo funcional montado en protoboard.
 
-La PCB fabricada se mantiene dentro del repositorio como parte del proceso de desarrollo, pero no corresponde al montaje utilizado en la demostración final.
+### Funcionalidades logradas
 
-Esta decisión permitió simplificar la integración, reducir puntos de falla y mantener las funciones principales del sistema:
-
-- Medición real de temperatura.
-- Visualización en pantalla.
-- Encendido y apagado mediante botón.
-- Activación automática del sistema de enfriamiento.
-- Indicador visual mediante LED.
-- Control mediante ESP32.
-
-## 12. Estado final
-
-### Funcional
-
-- Lectura de temperatura mediante DHT22.
-- Visualización mediante OLED.
-- Control mediante ESP32.
-- Botón de encendido/apagado lógico.
-- LED indicador.
-- Control del MOSFET.
+- Medición real de temperatura mediante DHT22.
+- Visualización de temperatura mediante OLED.
+- Visualización del estado de refrigeración.
+- Encendido y apagado lógico mediante interruptor.
+- Control automático de refrigeración.
+- Control mediante MOSFET.
 - Activación de Peltier y ventiladores.
-- Control automático mediante umbrales de temperatura.
+- LED indicador.
+- Monitor Serial para diagnóstico.
+- Protección ante error de lectura del sensor.
 
-### Modificaciones respecto al diseño inicial
+---
 
-- Se reemplazaron los DS18B20 por DHT22.
-- Se simplificó el sistema de alimentación del ESP32.
-- Se descartó el uso final de la PCB fabricada.
-- El montaje final de control se realizó en protoboard.
-- Se mantuvo la etapa de potencia externa mediante MOSFET.
+## 15. Principales modificaciones respecto al diseño inicial
+
+Durante el desarrollo se realizaron los siguientes cambios:
+
+1. PCB → protoboard.
+2. Dos DS18B20 → un DHT22.
+3. Eliminación del convertidor Buck.
+4. Alimentación del ESP32 mediante USB.
+5. Batería destinada exclusivamente a la refrigeración.
+6. Reubicación de la batería al exterior del cooler.
+7. Simplificación del firmware.
+8. Cambio de la resistencia del LED a 220 Ω.
+9. Incorporación de estado de refrigeración en OLED.
+10. Incorporación de información de estado en Monitor Serial.
+
+Estos cambios fueron realizados a partir de problemas detectados durante las pruebas y forman parte del proceso de iteración del diseño.
+
+---
+
+## 16. Limitaciones actuales
+
+El prototipo corresponde a una implementación académica y no a un dispositivo médico certificado.
+
+Las principales limitaciones actuales son:
+
+- dependencia de una fuente USB para alimentar el ESP32;
+- autonomía limitada de la batería;
+- montaje de electrónica en protoboard;
+- un único sensor de temperatura;
+- medición de temperatura del aire interior y no directamente sobre las vacunas;
+- necesidad de proteger y fijar la batería externa;
+- falta de pruebas prolongadas de transporte;
+- falta de validación en distintas condiciones ambientales;
+- ausencia de histéresis en el control de temperatura.
+
+---
+
+## 17. Mejoras futuras
+
+En futuras versiones se propone:
+
+- fabricar una PCB corregida;
+- recuperar la alimentación autónoma mediante convertidor Buck;
+- incorporar histéresis;
+- mejorar el aislamiento;
+- incorporar más sensores;
+- implementar alarmas;
+- guardar registros históricos de temperatura;
+- realizar pruebas prolongadas de autonomía;
+- evaluar el comportamiento térmico bajo distintas condiciones ambientales.
+
+---
+
+## 18. Versión final documentada
+
+La versión final actual utiliza:
+
+**ESP32 + DHT22 + OLED SH1106 + interruptor + LED + MOSFET + Peltier + ventiladores + batería AGM de 12 V y 5 Ah.**
+
+La electrónica de control se encuentra implementada en protoboard.
+
+La alimentación del ESP32 se realiza mediante USB.
+
+La batería alimenta exclusivamente la etapa de refrigeración.
+
+La versión correspondiente debe etiquetarse como:
+
+`v1.2-defensa-final`
