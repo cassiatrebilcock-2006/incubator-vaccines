@@ -37,8 +37,6 @@ Adafruit_SH1106G display(
 bool sistema = false;
 bool enfriando = false;
 
-bool botonAnterior = HIGH;
-
 // -------------------------
 // SETUP
 // -------------------------
@@ -70,26 +68,19 @@ void setup() {
 
 void loop() {
 
-  // 1. LEER BOTON
-  bool botonActual = digitalRead(BOTON);
+  // 1. LEER INTERRUPTOR ON/OFF
 
-  if (botonActual == LOW &&
-      botonAnterior == HIGH) {
-
-    sistema = !sistema;
-
-    delay(250);
-  }
-
-  botonAnterior = botonActual;
+  sistema = (digitalRead(BOTON) == LOW);
 
   // 2. LEER TEMPERATURA
+
   float temperatura = dht.readTemperature();
 
   // 3. CONTROL DE ENFRIAMIENTO
+
   if (sistema == true) {
 
-    if (temperatura > 8) {
+    if (temperatura > 20) {
 
       digitalWrite(MOSFET, HIGH);
       digitalWrite(LED, HIGH);
@@ -97,7 +88,7 @@ void loop() {
       enfriando = true;
     }
 
-    if (temperatura < 8) {
+    if (temperatura < 20) {
 
       digitalWrite(MOSFET, LOW);
       digitalWrite(LED, LOW);
@@ -114,6 +105,7 @@ void loop() {
   }
 
   // 4. SEGURIDAD
+
   if (isnan(temperatura)) {
 
     digitalWrite(MOSFET, LOW);
@@ -123,6 +115,7 @@ void loop() {
   }
 
   // 5. PANTALLA OLED
+
   display.clearDisplay();
 
   display.setTextSize(1);
@@ -157,6 +150,7 @@ void loop() {
   display.display();
 
   // 6. MONITOR SERIAL
+
   Serial.print("Sistema: ");
 
   if (sistema == true) {
