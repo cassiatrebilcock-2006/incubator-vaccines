@@ -80,7 +80,7 @@ void loop() {
 
   if (sistema == true) {
 
-    if (temperatura > 20) {
+    if (temperatura > 8) {
 
       digitalWrite(MOSFET, HIGH);
       digitalWrite(LED, HIGH);
@@ -88,7 +88,7 @@ void loop() {
       enfriando = true;
     }
 
-    if (temperatura < 20) {
+    if (temperatura < 8) {
 
       digitalWrite(MOSFET, LOW);
       digitalWrite(LED, LOW);
